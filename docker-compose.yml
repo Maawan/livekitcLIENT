@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  livekit:
+    image: livekit/livekit-server
+    container_name: liveki3
+    restart: always
+    ports:
+      - "7880:7880"
+      - "50000-50010:50000-50010/udp"
+    environment:
+      LIVEKIT_KEYS: "SkillsVsMESkillsVsME: SkillVsMeSkillVsMeSkillVsMeSkillVsMeSkillVsMeSkillVsMe"
+      LIVEKIT_WEBHOOK_API_KEY: "testKey123"
+      LIVEKIT_WEBHOOK_API_SECRET: "testSecret123123123"
+      LIVEKIT_WEBHOOK_URLS: "http://ec2-3-108-217-38.ap-south-1.compute.amazonaws.com/api/v1/livekit/webhook"
+      LIVEKIT_ALLOW_ORIGIN: "http://localhost:3000,*"
+    command: >
+      --dev
+      --node-ip=0.0.0.0
+      --udp-port=50000-50010
+    depends_on:
+      - coturn
+
+  coturn:
+    image: instrumentisto/coturn
+    container_name: coturn
+    restart: always
+    ports:
+      - "3478:3478"
+      - "3478:3478/udp"
+    environment:
+      - TURN_USERNAME=turnuser
+      - TURN_PASSWORD=turnpass
+    command: >
+      --log-file=stdout
+      --min-port=49160
+      --max-port=49200
+      --realm=ec2-3-108-217-38.ap-south-1.compute.amazonaws.com
+      --use-auth-secret
+      --static-auth-secret=turnpass
+      --lt-cred-mech
+      --no-cli
+      --no-tls
+      --no-dtls
+      --user=turnuser:turnpass
+      --verbose
